@@ -42,14 +42,16 @@ jobs:
         -p${{ env.IMPORT_EXPORT_MYSQL_PASSWORD }}
     - name: Check out repository code
       uses: actions/checkout@v4
-    - name: Pin Django main and tablib master to the code's date
+    - name: Pin Django main, Django 6.0 and tablib master to the code's date
       # tox.ini installs Django's and tablib's live development branches (djangomain, tablibdev); today's Django main
       # deprecates django.utils.functional.cached_property, which the tests turn into an error. Use the commits
-      # those branches were at on the code's date (19 Oct 2025).
+      # those branches were at on the code's date (19 Oct 2025). The django60 range (Django>=6.0a1,<7.0) now resolves
+      # to Django 6.1, which requires MySQL 8.4; on that date it resolved to Django 6.0a1.
       run: >
         sed -i
         -e 's#https://github.com/django/django/archive/main.tar.gz#https://github.com/django/django/archive/ca3e0484ef31d13053af6a9d50667813e22fc282.tar.gz#'
         -e 's#tablib.git@master#tablib.git@7d6c58a574782b2525af17225e93bdf4efa0f376#'
+        -e 's#django60: Django>=6.0a1,<7.0#django60: Django==6.0a1#'
         tox.ini
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
